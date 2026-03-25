@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Widget Backend</title>
+</head>
+<body>  
+    <form id="registerform">
+        <label for="email">Email:</label>
+        <input type="text" id="email" name="email"><br><br>
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password"><br><br>
+        <label for="org_name">Organization Name:</label>
+        <input type="text" id="org_name" name="org_name"><br><br>
+        <input type="submit" value="Register">
+    </form>
+<br><br>
+    <form id="loginform">
+        <label for="logEmail">Email:</label>
+        <input type="text" id="logEmail" name="logEmail"><br><br>
+        <label for="logPassword">Password:</label>
+        <input type="password" id="logPassword" name="logPassword"><br><br>
+        <input type="submit" value="Login">
+    </form>
+    <script>
+        const regform = document.querySelector('#registerform');
+        const logform = document.querySelector('#loginform');
+
+        logform.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const logEmail = document.getElementById('logEmail').value;
+            const logPassword = document.getElementById('logPassword').value;
+            
+            try{
+                const response = await fetch('/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email: logEmail, password: logPassword })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    alert('Login successful!');
+                } else {
+                    alert(`Login failed: ${data.message}`);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while logging in.');
+            }
+        });
+        regform.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const org_name = document.getElementById('org_name').value;
+
+            try {
+                const response = await fetch('/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password, org_name })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    alert('Registration successful!');
+                } else {
+                    alert(`Registration failed: ${data.message}`);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while registering.');
+            }
+        });
+    </script>
+</body>
+</html>
